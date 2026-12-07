@@ -194,4 +194,147 @@
     });
   }
 
+  // =========================================================================
+  // Editorial Precision Cursor (Desktop Fine Pointer Only, Zero Idle Cost)
+  // =========================================================================
+  const supportsFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (supportsFinePointer && !prefersReducedMotion) {
+    const dot = document.createElement('div');
+    dot.className = 'editorial-cursor-dot';
+    dot.setAttribute('aria-hidden', 'true');
+
+    const ring = document.createElement('div');
+    ring.className = 'editorial-cursor-ring';
+    ring.setAttribute('aria-hidden', 'true');
+
+    const labelEl = document.createElement('span');
+    labelEl.className = 'editorial-cursor-label';
+    ring.appendChild(labelEl);
+
+    document.body.appendChild(dot);
+    document.body.appendChild(ring);
+    document.body.classList.add('has-editorial-cursor');
+
+    let mouseX = -100;
+    let mouseY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let rafId = null;
+    let isVisible = false;
+    let isHovering = false;
+
+    const LERP_FACTOR = 0.2;
+    const INTERACTIVE_SELECTOR = 'a, button, [role="button"], .showcase-card, .contact-channel-card';
+    const TEXT_INPUT_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
+
+    function renderFrame() {
+      const dx = mouseX - ringX;
+      const dy = mouseY - ringY;
+      ringX += dx * LERP_FACTOR;
+      ringY += dy * LERP_FACTOR;
+
+      const rotation = isHovering ? ' rotate(45deg)' : '';
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)${rotation}`;
+      ring.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0)`;
+
+      // Stop animation loop once settled to conserve CPU/battery
+      if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
+        rafId = requestAnimationFrame(renderFrame);
+      } else {
+        ringX = mouseX;
+        ringY = mouseY;
+        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+        rafId = null;
+      }
+    }
+
+    function scheduleFrame() {
+      if (!rafId) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    }
+
+    function resolveCursorLabel(target) {
+      if (!target) return '';
+      const explicit = target.getAttribute('data-cursor');
+      if (explicit) return explicit;
+      if (target.id === 'copy-email-btn') return 'COPY';
+      if (target.classList.contains('theme-toggle-btn')) return 'THEME';
+      if (target.tagName === 'A') {
+        const href = target.getAttribute('href') || '';
+        if (href.startsWith('mailto:')) return 'MAIL';
+        if (target.getAttribute('target') === '_blank') return 'OPEN ↗';
+        if (href.includes('/work/')) return 'READ';
+      }
+      if (target.classList.contains('showcase-card')) return 'CASE';
+      if (target.classList.contains('contact-channel-card')) return 'OPEN ↗';
+      return '';
+    }
+
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+
+      if (!isVisible) {
+        ringX = mouseX;
+        ringY = mouseY;
+        isVisible = true;
+        dot.classList.add('is-visible');
+        ring.classList.add('is-visible');
+      }
+
+      // Snap dot immediately on move, lerp ring smoothly
+      const rotation = isHovering ? ' rotate(45deg)' : '';
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)${rotation}`;
+      scheduleFrame();
+    }, { passive: true });
+
+    document.addEventListener('pointerover', function (e) {
+      const textInput = e.target.closest(TEXT_INPUT_SELECTOR);
+      if (textInput) {
+        dot.classList.add('is-hidden');
+        ring.classList.add('is-hidden');
+        return;
+      }
+      dot.classList.remove('is-hidden');
+      ring.classList.remove('is-hidden');
+
+      const interactive = e.target.closest(INTERACTIVE_SELECTOR);
+      if (interactive) {
+        isHovering = true;
+        dot.classList.add('is-hovering');
+        ring.classList.add('is-hovering');
+        const tag = resolveCursorLabel(interactive);
+        if (tag) {
+          labelEl.textContent = tag;
+          ring.classList.add('has-label');
+        } else {
+          ring.classList.remove('has-label');
+        }
+      } else {
+        isHovering = false;
+        dot.classList.remove('is-hovering');
+        ring.classList.remove('is-hovering', 'has-label');
+      }
+      scheduleFrame();
+    }, { passive: true });
+
+    document.addEventListener('pointerdown', function () {
+      ring.classList.add('is-pressed');
+    }, { passive: true });
+
+    document.addEventListener('pointerup', function () {
+      ring.classList.remove('is-pressed');
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', function () {
+      isVisible = false;
+      dot.classList.remove('is-visible');
+      ring.classList.remove('is-visible');
+    });
+  }
+
 })();

@@ -2181,8 +2181,162 @@ code {
   }
 }
 
+/* ==========================================================================
+   Editorial Precision Cursor (Fine Pointer / Desktop Only)
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  body.has-editorial-cursor,
+  body.has-editorial-cursor a,
+  body.has-editorial-cursor button,
+  body.has-editorial-cursor [role="button"],
+  body.has-editorial-cursor .showcase-card {
+    cursor: none !important;
+  }
+
+  body.has-editorial-cursor input,
+  body.has-editorial-cursor textarea,
+  body.has-editorial-cursor select,
+  body.has-editorial-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  .editorial-cursor-dot,
+  .editorial-cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    will-change: transform, opacity;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .editorial-cursor-dot.is-visible,
+  .editorial-cursor-ring.is-visible {
+    opacity: 1;
+  }
+
+  .editorial-cursor-dot.is-hidden,
+  .editorial-cursor-ring.is-hidden {
+    opacity: 0 !important;
+  }
+
+  /* Precision center diamond/square */
+  .editorial-cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    background-color: var(--text);
+    border-radius: 1.5px;
+    transition: opacity 0.2s ease, background-color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .editorial-cursor-dot.is-hovering {
+    background-color: var(--accent-brand);
+  }
+
+  /* Trailing architectural reticle */
+  .editorial-cursor-ring {
+    width: 28px;
+    height: 28px;
+    margin-left: -14px;
+    margin-top: -14px;
+    border: 1px solid var(--border-hover);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease, width 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1), margin 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, border-radius 0.22s ease, background-color 0.2s ease;
+  }
+
+  /* Subtle corner hairlines on reticle */
+  .editorial-cursor-ring::before,
+  .editorial-cursor-ring::after {
+    content: "";
+    position: absolute;
+    background-color: var(--accent-brand);
+    opacity: 0.45;
+    transition: opacity 0.2s ease;
+  }
+
+  .editorial-cursor-ring::before {
+    width: 1px;
+    height: 5px;
+    top: -3px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .editorial-cursor-ring::after {
+    width: 5px;
+    height: 1px;
+    left: -3px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .editorial-cursor-ring.is-hovering {
+    width: 42px;
+    height: 42px;
+    margin-left: -21px;
+    margin-top: -21px;
+    border-color: var(--accent-brand);
+    border-radius: 50%;
+    background-color: rgba(62, 83, 72, 0.08);
+  }
+
+  [data-theme="dark"] .editorial-cursor-ring.is-hovering {
+    background-color: rgba(127, 179, 151, 0.1);
+  }
+
+  .editorial-cursor-ring.is-hovering::before,
+  .editorial-cursor-ring.is-hovering::after {
+    opacity: 0;
+  }
+
+  .editorial-cursor-ring.is-pressed {
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    margin-top: -12px;
+    border-color: var(--accent-brand);
+  }
+
+  /* Contextual micro-tag next to reticle */
+  .editorial-cursor-label {
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 0.16rem 0.42rem;
+    border-radius: 3px;
+    background-color: var(--text);
+    color: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .editorial-cursor-ring.has-label .editorial-cursor-label {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
 /* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
+  .editorial-cursor-dot,
+  .editorial-cursor-ring {
+    display: none !important;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
